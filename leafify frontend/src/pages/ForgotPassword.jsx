@@ -1,0 +1,40 @@
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { API_BASE } from "../lib/api";
+
+export default function ForgotPassword() {
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setMessage("Sending reset link...");
+    try {
+      const res = await fetch(`${API_BASE}/auth/forgot`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Failed to send reset link");
+      setMessage("If the email exists, a reset link has been sent.");
+    } catch (err) {
+      setMessage(err.message);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-lime-50 via-green-100 to-emerald-100 p-6">
+      <form onSubmit={handleSubmit} className="w-full max-w-sm bg-white rounded-xl shadow p-6 space-y-4">
+        <h1 className="text-2xl font-bold text-emerald-700">Forgot Password</h1>
+        <input className="w-full border rounded p-2" placeholder="Email" type="email" value={email} onChange={e=>setEmail(e.target.value)} required />
+        <button className="w-full bg-emerald-600 text-white rounded p-2 font-semibold">Send reset link</button>
+        <div className="text-sm text-gray-600">
+          <Link to="/signin" className="text-emerald-700">Back to sign in</Link>
+        </div>
+        {message && <div className="text-sm text-emerald-700">{message}</div>}
+      </form>
+    </div>
+  );
+}
+
